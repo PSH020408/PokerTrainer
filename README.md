@@ -6,6 +6,20 @@ An offline Texas Hold'em game for iPhone, designed and developed by **PARK, SEHO
   <img src="PokerTrainer/Assets.xcassets/AppIcon.appiconset/thumbnail.png" width="220" alt="PokerTrainer app icon">
 </p>
 
+## How it was built: problem → idea → result → feedback
+
+**Idea → design → build → feedback → revise.** A one-table summary; the sections below give the detail.
+
+| Problem I saw | Idea and approach | What the result showed | What I changed next |
+| --- | --- | --- | --- |
+| No validated dataset to train a poker opponent | Monte Carlo equity plus an explicit rule-based policy, with the rules kept apart from the UI | An offline game that can be inspected and tested: 78 passing core tests | Equity is one input to a decision, not the decision |
+| An all-in made the displayed win look too large | Return unmatched chips before reporting the contested award; the UI reads the settled outcome | Regression case: 980 refunded, 50 awarded, 3,000 chips preserved | "Chips returned" and "chips won" became separate events |
+| A background equity result could arrive after the hand had moved on | Capture hand and request tokens plus card snapshots, and check them before publishing | Results from an old hand or street are rejected | The old estimate is cleared while the next one is calculated |
+| Long play: a beaten opponent kept coming back and the campaign stalled | Eliminate until the next level; scale blinds by level and every 12 hands | Both four-level campaigns were completed on that build | Rebalanced campaigns still need a full replay |
+| The coach could describe cards the player cannot see | Set an information boundary: visible cards only, folded players marked ineligible | Covered by coach regression tests | Hand-history review is the next extension |
+
+Details: [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md)
+
 ## Current build
 
 - Playable 1 vs 1 and 1 vs 2 SwiftUI tables with separate four-level campaigns. Both modes increase blinds by level; 1 vs 2 also increases blinds every 12 completed hands (capped at five extra increases per level). Later-level opponents receive stacks scaled against the player's accumulated chips.
